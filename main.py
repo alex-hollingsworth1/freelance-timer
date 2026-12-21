@@ -2,10 +2,6 @@ from pathlib import Path
 import tkinter as tk
 
 
-def keep_running_counter():
-    pass
-
-
 def start_time_reset():
     global start_time
 
@@ -57,6 +53,9 @@ def load_from_file():
         "center",
     )
 
+    resume_button.config(state=tk.NORMAL)
+    start_button.config(state=tk.DISABLED)
+
 
 # =============== COUNTING =============== #
 
@@ -65,6 +64,13 @@ def start_counting(hour_count, minute_count, seconds, text_box, start_time):
     global keep_feeding
     global pause
     global load
+
+    start_button.config(state=tk.DISABLED)
+    stop_button.config(state=tk.NORMAL)
+    resume_button.config(state=tk.DISABLED)
+    pause_button.config(state=tk.NORMAL)
+    load_button.config(state=tk.DISABLED)
+    save_button.config(state=tk.DISABLED)
 
     if pause:
         hour_count = start_time["hour"]
@@ -97,17 +103,33 @@ def start_counting(hour_count, minute_count, seconds, text_box, start_time):
     start_time["hour"] = hour_count
     start_time["minute"] = minute_count
     start_time["second"] = seconds
+
     keep_feeding = window.after(
-        1000, start_counting, hour_count, minute_count, seconds, text_box, start_time
+        1000,
+        start_counting,
+        hour_count,
+        minute_count,
+        seconds,
+        text_box,
+        start_time,
     )
 
 
 def stop_counting(hour_count, minute_count, seconds, text_box):
     global keep_feeding
     global load
+    global pause
+
+    start_button.config(state=tk.NORMAL)
+    stop_button.config(state=tk.DISABLED)
+    resume_button.config(state=tk.DISABLED)
+    pause_button.config(state=tk.DISABLED)
+    load_button.config(state=tk.NORMAL)
+    save_button.config(state=tk.DISABLED)
 
     start_time_reset()
     load = False
+    pause = False
 
     window.after_cancel(keep_feeding)
     text_box.delete("1.0", "end")
@@ -127,6 +149,13 @@ def pause_counting(hour_count, minute_count, seconds, text_box):
     global pause
     global keep_feeding
     global start_time
+
+    start_button.config(state=tk.DISABLED)
+    stop_button.config(state=tk.NORMAL)
+    resume_button.config(state=tk.NORMAL)
+    load_button.config(state=tk.NORMAL)
+    save_button.config(state=tk.NORMAL)
+    pause_button.config(state=tk.DISABLED)
 
     pause = True
     paused_time = {
@@ -235,5 +264,16 @@ load_button = tk.Button(
 )
 load_button.grid(row=1, column=1, sticky="ne", padx=(4, 12), pady=(4, 0))
 
+# =============== PROGRAM START UP =============== #
+
+if keep_feeding is None:
+    text_box.insert(
+        "end",
+        "{:02d}h:{:02d}m:{:02d}s".format(hour_count, minute_count, second_count),
+        "center",
+    )
+    resume_button.config(state=tk.DISABLED)
+    pause_button.config(state=tk.DISABLED)
+    stop_button.config(state=tk.DISABLED)
 
 window.mainloop()
