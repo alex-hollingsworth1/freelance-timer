@@ -1,5 +1,10 @@
+from multiprocessing import Value
 from pathlib import Path
+from pydoc import text
 import tkinter as tk
+from tkinter import simpledialog, filedialog, messagebox
+import project as p
+import os
 
 
 def start_time_reset():
@@ -10,17 +15,51 @@ def start_time_reset():
 
 def write_to_file(info_dict):
 
-    data_folder = Path(
-        "/Users/alexhollingsworth/SOFTWARE_DEVELOPMENT/PROJECTS/freelance-timer/freelance-timer-files"
+    project = p.Project(
+        name=simpledialog.askstring("Project", "Enter the project name:"),
+        time="00h:00m:00s",
     )
-    file_to_open = data_folder / "ah-timer-files.txt"
 
-    with open(file_to_open, "w+") as f:
-        f.write(
-            "{:02d}h:{:02d}m:{:02d}s".format(
-                info_dict["hour"], info_dict["minute"], info_dict["second"] - 1
-            )
+    if project.name is None:
+        project.name = ""
+    else:
+        data_folder = Path(
+            "/Users/alexhollingsworth/SOFTWARE_DEVELOPMENT/PROJECTS/freelance-timer/freelance-timer-files"
         )
+        for file in data_folder.iterdir():
+            if file.name == f"{project.name}.txt":
+                answer = messagebox.askyesno(
+                    title="Title", message="This project already exists - overwrite?"
+                )
+                if answer == True:
+                    file_to_open = data_folder / f"{project.name}.txt"
+                    with open(file_to_open, "w+") as f:
+                        f.write(
+                            "{:02d}h:{:02d}m:{:02d}s".format(
+                                info_dict["hour"],
+                                info_dict["minute"],
+                                info_dict["second"] - 1,
+                            )
+                        )
+                else:
+                    text_box.delete("1.0", "end")
+                    text_box.insert(
+                        "end",
+                        "{:02d}h:{:02d}m:{:02d}s".format(
+                            hour_count, minute_count, second_count
+                        ),
+                        "center",
+                    )
+            else:
+                file_to_open = data_folder / f"{project.name}.txt"
+                with open(file_to_open, "w+") as f:
+                    f.write(
+                        "{:02d}h:{:02d}m:{:02d}s".format(
+                            info_dict["hour"],
+                            info_dict["minute"],
+                            info_dict["second"] - 1,
+                        )
+                    )
 
 
 def load_from_file():
@@ -28,12 +67,14 @@ def load_from_file():
 
     load = True
 
-    data_folder = Path(
-        "/Users/alexhollingsworth/SOFTWARE_DEVELOPMENT/PROJECTS/freelance-timer/freelance-timer-files"
-    )
-    file_to_open = data_folder / "ah-timer-files.txt"
+    path = filedialog.askopenfilename()
 
-    with open(file_to_open, "r") as f:
+    # data_folder = Path(
+    #     "/Users/alexhollingsworth/SOFTWARE_DEVELOPMENT/PROJECTS/freelance-timer/freelance-timer-files"
+    # )
+    # file_to_open = path
+
+    with open(path, "r") as f:
         c = f.read()
         hour = int(c[0:2])
         minute = int(c[4:6])
