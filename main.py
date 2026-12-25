@@ -20,46 +20,58 @@ def write_to_file(info_dict):
         time="00h:00m:00s",
     )
 
+    data_folder = Path(
+        "/Users/alexhollingsworth/SOFTWARE_DEVELOPMENT/PROJECTS/freelance-timer/freelance-timer-files"
+    )
+
+    target = data_folder / f"{project.name}.txt"
+
     if project.name is None:
-        project.name = ""
-    else:
-        data_folder = Path(
-            "/Users/alexhollingsworth/SOFTWARE_DEVELOPMENT/PROJECTS/freelance-timer/freelance-timer-files"
+        text_box.delete("1.0", "end")
+        text_box.insert(
+            "end",
+            "{:02d}h:{:02d}m:{:02d}s".format(
+                info_dict["hour"],
+                info_dict["minute"],
+                info_dict["second"] - 1,
+            ),
+            "center",
         )
-        for file in data_folder.iterdir():
-            if file.name == f"{project.name}.txt":
-                answer = messagebox.askyesno(
-                    title="Title", message="This project already exists - overwrite?"
+        return False
+
+    if not target.exists():
+        file_to_open = data_folder / f"{project.name}.txt"
+        with open(file_to_open, "w+") as f:
+            f.write(
+                "{:02d}h:{:02d}m:{:02d}s".format(
+                    info_dict["hour"],
+                    info_dict["minute"],
+                    info_dict["second"] - 1,
                 )
-                if answer == True:
-                    file_to_open = data_folder / f"{project.name}.txt"
-                    with open(file_to_open, "w+") as f:
-                        f.write(
-                            "{:02d}h:{:02d}m:{:02d}s".format(
-                                info_dict["hour"],
-                                info_dict["minute"],
-                                info_dict["second"] - 1,
-                            )
-                        )
-                else:
-                    text_box.delete("1.0", "end")
-                    text_box.insert(
-                        "end",
-                        "{:02d}h:{:02d}m:{:02d}s".format(
-                            hour_count, minute_count, second_count
-                        ),
-                        "center",
+            )
+    elif target.exists():
+        answer = messagebox.askyesno(
+            title="Title", message="This project already exists - overwrite?"
+        )
+        if answer == True:
+            file_to_open = data_folder / f"{project.name}.txt"
+            with open(file_to_open, "w+") as f:
+                f.write(
+                    "{:02d}h:{:02d}m:{:02d}s".format(
+                        info_dict["hour"],
+                        info_dict["minute"],
+                        info_dict["second"] - 1,
                     )
-            else:
-                file_to_open = data_folder / f"{project.name}.txt"
-                with open(file_to_open, "w+") as f:
-                    f.write(
-                        "{:02d}h:{:02d}m:{:02d}s".format(
-                            info_dict["hour"],
-                            info_dict["minute"],
-                            info_dict["second"] - 1,
-                        )
-                    )
+                )
+        if answer == False:
+            text_box.delete("1.0", "end")
+            text_box.insert(
+                "end",
+                "{:02d}h:{:02d}m:{:02d}s".format(
+                    hour_count, minute_count, second_count
+                ),
+                "center",
+            )
 
 
 def load_from_file():
@@ -68,11 +80,6 @@ def load_from_file():
     load = True
 
     path = filedialog.askopenfilename()
-
-    # data_folder = Path(
-    #     "/Users/alexhollingsworth/SOFTWARE_DEVELOPMENT/PROJECTS/freelance-timer/freelance-timer-files"
-    # )
-    # file_to_open = path
 
     with open(path, "r") as f:
         c = f.read()
