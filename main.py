@@ -1,10 +1,8 @@
-from multiprocessing import Value
 from pathlib import Path
 from pydoc import text
 import tkinter as tk
 from tkinter import simpledialog, filedialog, messagebox
 import project as p
-import os
 
 
 def start_time_reset():
