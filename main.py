@@ -95,6 +95,12 @@ def write_to_file(info_dict):
 def load_from_file():
     global load
 
+    data_folder = Path(
+        "/Users/alexhollingsworth/SOFTWARE_DEVELOPMENT/PROJECTS/freelance-timer/freelance-timer-files"
+    )
+
+    tmp_file = data_folder / f"tmp.txt"
+
     path = filedialog.askopenfilename()
 
     if path:
@@ -121,6 +127,10 @@ def load_from_file():
                 ),
                 "center",
             )
+
+            if path == tmp_file:
+                os.remove(tmp_file)
+
         resume_button.config(state=tk.NORMAL)
         start_button.config(state=tk.DISABLED)
     else:
@@ -154,6 +164,15 @@ def start_counting(hour_count, minute_count, seconds, text_box, start_time):
     load_button.config(state=tk.DISABLED)
     save_button.config(state=tk.DISABLED)
 
+    data_folder = Path(
+        "/Users/alexhollingsworth/SOFTWARE_DEVELOPMENT/PROJECTS/freelance-timer/freelance-timer-files"
+    )
+
+    tmp_file = data_folder / f"tmp.txt"
+
+    if tmp_file.exists():
+        os.remove(tmp_file)
+
     if pause:
         hour_count = start_time["hour"]
         minute_count = start_time["minute"]
@@ -186,13 +205,7 @@ def start_counting(hour_count, minute_count, seconds, text_box, start_time):
     start_time["minute"] = minute_count
     start_time["second"] = seconds
 
-    data_folder = Path(
-        "/Users/alexhollingsworth/SOFTWARE_DEVELOPMENT/PROJECTS/freelance-timer/freelance-timer-files"
-    )
-
-    file_to_open = data_folder / f"tmp.txt"
-
-    with open(file_to_open, "w+") as f:
+    with open(tmp_file, "w+") as f:
         f.write(
             "{:02d}h:{:02d}m:{:02d}s".format(
                 start_time["hour"],
@@ -240,13 +253,6 @@ def stop_counting(hour_count, minute_count, seconds, text_box):
         "{:02d}h:{:02d}m:{:02d}s".format(hour_count, minute_count, seconds),
         "center",
     )
-
-    data_folder = Path(
-        "/Users/alexhollingsworth/SOFTWARE_DEVELOPMENT/PROJECTS/freelance-timer/freelance-timer-files"
-    )
-
-    file_to_close = data_folder / "tmp.txt"
-    os.remove(file_to_close)
 
 
 def pause_counting(hour_count, minute_count, seconds, text_box):
