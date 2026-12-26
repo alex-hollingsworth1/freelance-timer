@@ -12,7 +12,6 @@ CONTROL = "#30284D"
 CONTROL_HOVER = "#42355E"
 BORDER = "#3C345B"
 TEXT = "#FAF6EE"
-MUTED = "#ADA5C4"
 DISABLED = "#827A99"
 ACCENT = "#FF885C"
 ACCENT_HOVER = "#FFA37D"
@@ -94,15 +93,6 @@ def build_ui(
     header.grid(row=0, column=0, sticky="ew", pady=(0, 18))
     header.grid_columnconfigure(0, weight=1)
 
-    status = tk.Label(
-        header,
-        text="●  Ready",
-        bg=BACKGROUND,
-        fg=MUTED,
-        font=("Helvetica Neue", 13, "bold"),
-    )
-    status.grid(row=0, column=0, sticky="w")
-
     card = tk.Frame(
         body,
         bg=PANEL,
@@ -115,15 +105,6 @@ def build_ui(
     card.grid(row=1, column=0, sticky="nsew")
     card.grid_columnconfigure(0, weight=1)
     card.grid_rowconfigure(0, weight=1)
-    card.grid_rowconfigure(2, weight=1)
-
-    tk.Label(
-        card,
-        text="Elapsed time",
-        font=("Helvetica Neue", 13),
-        bg=PANEL,
-        fg=MUTED,
-    ).grid(row=0, column=0, sticky="s", pady=(0, 12))
 
     # Keep the original Text widget interface: main.py calls delete(),
     # insert() and the "center" tag, so it needs no timer logic changes.
@@ -145,37 +126,14 @@ def build_ui(
         takefocus=False,
     )
     text_box.tag_configure("center", justify="center")
-    text_box.grid(row=1, column=0, sticky="ew")
-
-    # A small live status indicator reflecting existing button states.
-    # Refresh after each action, not by running a second timer.
-    def refresh_status():
-        if pause_button.instate(["!disabled"]):
-            label, colour = "●  Tracking time", ACCENT
-        elif resume_button.instate(["!disabled"]):
-            if stop_button.instate(["!disabled"]):
-                label, colour = "●  Paused", MUTED
-            else:
-                label, colour = "●  Session loaded", ACCENT
-        else:
-            label, colour = "●  Ready", MUTED
-        status.configure(text=label, fg=colour)
-
-    def action(callback):
-        def run():
-            try:
-                return callback()
-            finally:
-                refresh_status()
-
-        return run
+    text_box.grid(row=0, column=0, sticky="ew")
 
     load_button = ttk.Button(
-        header, text="Load", style="Timer.File.TButton", command=action(on_load)
+        header, text="Load", style="Timer.File.TButton", command=on_load
     )
     load_button.grid(row=0, column=1, padx=(8, 4))
     save_button = ttk.Button(
-        header, text="Save", style="Timer.File.TButton", command=action(on_save)
+        header, text="Save", style="Timer.File.TButton", command=on_save
     )
     save_button.grid(row=0, column=2)
 
@@ -184,30 +142,28 @@ def build_ui(
     controls.grid_columnconfigure((0, 1), weight=1, uniform="control")
 
     start_button = ttk.Button(
-        controls, text="Start", style="Timer.Primary.TButton", command=action(on_start)
+        controls, text="Start", style="Timer.Primary.TButton", command=on_start
     )
     resume_button = ttk.Button(
         controls,
         text="Resume",
         style="Timer.Primary.TButton",
-        command=action(on_resume),
+        command=on_resume,
     )
     pause_button = ttk.Button(
         controls,
         text="Pause",
         style="Timer.Secondary.TButton",
-        command=action(on_pause),
+        command=on_pause,
     )
     stop_button = ttk.Button(
-        controls, text="Stop", style="Timer.Secondary.TButton", command=action(on_stop)
+        controls, text="Stop", style="Timer.Secondary.TButton", command=on_stop
     )
 
     start_button.grid(row=0, column=0, sticky="ew", padx=(0, 5), pady=(0, 8))
     resume_button.grid(row=0, column=1, sticky="ew", padx=(5, 0), pady=(0, 8))
     pause_button.grid(row=1, column=0, sticky="ew", padx=(0, 5))
     stop_button.grid(row=1, column=1, sticky="ew", padx=(5, 0))
-
-    window.after_idle(refresh_status)
 
     return TimerUI(
         text_box,
