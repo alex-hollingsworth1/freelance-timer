@@ -30,32 +30,22 @@ def write_to_file(info_dict):
             "{:02d}h:{:02d}m:{:02d}s".format(
                 info_dict["hour"],
                 info_dict["minute"],
-                # it should be -1 when the save time is not 59 or 00. otherwise, we can use "second" - 1
                 info_dict["second"] - 1,
             ),
             "center",
         )
         return False
 
-    saved_time = info_dict.copy()
-
-    if saved_time["second"] == 00:
-        saved_time["second"] = 59
-        saved_time["minute"] -= 1
-    else:
-        saved_time["second"] -= 1
-
     if not target.exists():
         file_to_open = data_folder / f"{project.name}.txt"
         with open(file_to_open, "w+") as f:
             f.write(
                 "{:02d}h:{:02d}m:{:02d}s".format(
-                    saved_time["hour"],
-                    saved_time["minute"],
-                    saved_time["second"],
+                    info_dict["hour"],
+                    info_dict["minute"],
+                    info_dict["second"] - 1,
                 )
             )
-        print(start_time)
     elif target.exists():
         answer = messagebox.askyesno(
             title="Title", message="This project already exists - overwrite?"
@@ -65,9 +55,9 @@ def write_to_file(info_dict):
             with open(file_to_open, "w+") as f:
                 f.write(
                     "{:02d}h:{:02d}m:{:02d}s".format(
-                        saved_time["hour"],
-                        saved_time["minute"],
-                        saved_time["second"],
+                        info_dict["hour"],
+                        info_dict["minute"],
+                        info_dict["second"] - 1,
                     )
                 )
         if answer == False:
@@ -87,7 +77,6 @@ def load_from_file():
     path = filedialog.askopenfilename()
 
     if path:
-
         load = True
 
         with open(path, "r") as f:
@@ -113,7 +102,6 @@ def load_from_file():
             )
         resume_button.config(state=tk.NORMAL)
         start_button.config(state=tk.DISABLED)
-
     else:
         hour_count = 0
         minute_count = 0
@@ -226,7 +214,7 @@ def pause_counting(hour_count, minute_count, seconds, text_box):
     start_button.config(state=tk.DISABLED)
     stop_button.config(state=tk.NORMAL)
     resume_button.config(state=tk.NORMAL)
-    load_button.config(state=tk.DISABLED)
+    load_button.config(state=tk.NORMAL)
     save_button.config(state=tk.NORMAL)
     pause_button.config(state=tk.DISABLED)
 
@@ -244,14 +232,12 @@ def pause_counting(hour_count, minute_count, seconds, text_box):
     minute_count = minute_count
     seconds = seconds
 
-    print(start_time)
-
     return paused_time
 
 
 # =============== DEFAULTS =============== #
 
-second_count = 57
+second_count = 0
 minute_count = 0
 hour_count = 0
 pause = False
