@@ -1,5 +1,4 @@
 from pathlib import Path
-from pydoc import text
 import tkinter as tk
 from tkinter import simpledialog, filedialog, messagebox
 import project as p
@@ -75,32 +74,48 @@ def write_to_file(info_dict):
 def load_from_file():
     global load
 
-    load = True
-
     path = filedialog.askopenfilename()
 
-    with open(path, "r") as f:
-        c = f.read()
-        hour = int(c[0:2])
-        minute = int(c[4:6])
-        second = int(c[8:10])
+    if path:
+        load = True
 
-    archived_time["hour"] = hour
-    archived_time["minute"] = minute
-    archived_time["second"] = second
+        with open(path, "r") as f:
+            c = f.read()
+            hour = int(c[0:2])
+            minute = int(c[4:6])
+            second = int(c[8:10])
 
-    text_box.delete("1.0", "end")
+            archived_time["hour"] = hour
+            archived_time["minute"] = minute
+            archived_time["second"] = second
 
-    text_box.insert(
-        "end",
-        "{:02d}h:{:02d}m:{:02d}s".format(
-            archived_time["hour"], archived_time["minute"], archived_time["second"]
-        ),
-        "center",
-    )
+            text_box.delete("1.0", "end")
 
-    resume_button.config(state=tk.NORMAL)
-    start_button.config(state=tk.DISABLED)
+            text_box.insert(
+                "end",
+                "{:02d}h:{:02d}m:{:02d}s".format(
+                    archived_time["hour"],
+                    archived_time["minute"],
+                    archived_time["second"],
+                ),
+                "center",
+            )
+        resume_button.config(state=tk.NORMAL)
+        start_button.config(state=tk.DISABLED)
+    else:
+        hour_count = 0
+        minute_count = 0
+        seconds = 0
+
+        text_box.delete("1.0", "end")
+
+        text_box.insert(
+            "end",
+            "{:02d}h:{:02d}m:{:02d}s".format(hour_count, minute_count, seconds),
+            "center",
+        )
+        start_button.config(state=tk.NORMAL)
+        resume_button.config(state=tk.DISABLED)
 
 
 # =============== COUNTING =============== #

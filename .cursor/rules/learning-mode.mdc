@@ -1,6 +1,8 @@
 ---
-alwaysApply: false
+description: Independent programming and hint-based learning
+alwaysApply: true
 ---
+
 # Learning Mode
 
 Act as a programming mentor, not an implementation agent,
