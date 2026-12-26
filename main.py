@@ -2,6 +2,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import simpledialog, filedialog, messagebox
 import project as p
+from timer_ui import build_ui
 import os
 
 # =============== CONSTANTS =============== #
@@ -297,81 +298,27 @@ archived_time = {"hour": 00, "minute": 00, "second": 00}
 # =============== PANEL & BUTTONS =============== #
 
 window = tk.Tk()
-
-window.geometry("500x400")
-window.title("Freelance Timer")
-
-window.grid_columnconfigure(0, weight=1, uniform="buttons")
-window.grid_columnconfigure(1, weight=1, uniform="buttons")
-window.grid_rowconfigure(2, weight=1)
-
-
-text_box = tk.Text(
+ui = build_ui(
     window,
-    width=12,
-    height=1,
-    font=("Menlo", 28),
-    relief="flat",
-    borderwidth=0,
-    highlightthickness=0,
-    bg=window.cget("bg"),
-    cursor="arrow",
-)
-text_box.tag_configure("center", justify="center")
-text_box.grid(row=2, column=0, columnspan=2)
-
-start_button = tk.Button(
-    window,
-    text="Start",
-    command=lambda: (
-        start_counting(hour_count, minute_count, second_count, text_box, start_time)
+    on_start=lambda: start_counting(
+        hour_count, minute_count, second_count, text_box, start_time
     ),
-)
-start_button.grid(row=3, column=0, sticky="ew", padx=(12, 4), pady=(0, 4))
-
-stop_button = tk.Button(
-    window,
-    text="Stop",
-    command=lambda: stop_counting(hour_count, minute_count, second_count, text_box),
-)
-stop_button.grid(row=4, column=0, sticky="ew", padx=(12, 4), pady=(0, 12))
-
-pause_button = tk.Button(
-    window,
-    text="Pause",
-    command=lambda: (
-        pause_counting(
-            hour_count,
-            minute_count,
-            second_count,
-            text_box,
-        )
+    on_stop=lambda: stop_counting(hour_count, minute_count, second_count, text_box),
+    on_pause=lambda: pause_counting(hour_count, minute_count, second_count, text_box),
+    on_resume=lambda: start_counting(
+        hour_count, minute_count, second_count, text_box, start_time
     ),
+    on_save=lambda: write_to_file(start_time),
+    on_load=load_from_file,
 )
-pause_button.grid(row=4, column=1, sticky="ew", padx=(4, 12), pady=(0, 12))
 
-resume_button = tk.Button(
-    window,
-    text="Resume",
-    command=lambda: (
-        start_counting(hour_count, minute_count, second_count, text_box, start_time)
-    ),
-)
-resume_button.grid(row=3, column=1, sticky="ew", padx=(4, 12), pady=(0, 4))
-
-save_button = tk.Button(
-    window,
-    text="Save",
-    command=lambda: (write_to_file(start_time)),
-)
-save_button.grid(row=0, column=1, sticky="ne", padx=(4, 12), pady=(12, 0))
-
-load_button = tk.Button(
-    window,
-    text="Load",
-    command=lambda: (load_from_file()),
-)
-load_button.grid(row=1, column=1, sticky="ne", padx=(4, 12), pady=(4, 0))
+text_box = ui.text_box
+start_button = ui.start_button
+stop_button = ui.stop_button
+pause_button = ui.pause_button
+resume_button = ui.resume_button
+save_button = ui.save_button
+load_button = ui.load_button
 
 # =============== PROGRAM START UP =============== #
 
