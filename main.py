@@ -2,6 +2,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import simpledialog, filedialog, messagebox
 import project as p
+import os
 
 
 def start_time_reset():
@@ -185,6 +186,21 @@ def start_counting(hour_count, minute_count, seconds, text_box, start_time):
     start_time["minute"] = minute_count
     start_time["second"] = seconds
 
+    data_folder = Path(
+        "/Users/alexhollingsworth/SOFTWARE_DEVELOPMENT/PROJECTS/freelance-timer/freelance-timer-files"
+    )
+
+    file_to_open = data_folder / f"tmp.txt"
+
+    with open(file_to_open, "w+") as f:
+        f.write(
+            "{:02d}h:{:02d}m:{:02d}s".format(
+                start_time["hour"],
+                start_time["minute"],
+                start_time["second"],
+            )
+        )
+
     keep_feeding = window.after(
         1000,
         start_counting,
@@ -224,6 +240,13 @@ def stop_counting(hour_count, minute_count, seconds, text_box):
         "{:02d}h:{:02d}m:{:02d}s".format(hour_count, minute_count, seconds),
         "center",
     )
+
+    data_folder = Path(
+        "/Users/alexhollingsworth/SOFTWARE_DEVELOPMENT/PROJECTS/freelance-timer/freelance-timer-files"
+    )
+
+    file_to_close = data_folder / "tmp.txt"
+    os.remove(file_to_close)
 
 
 def pause_counting(hour_count, minute_count, seconds, text_box):
