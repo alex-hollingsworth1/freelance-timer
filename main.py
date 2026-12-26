@@ -23,26 +23,36 @@ def write_to_file(info_dict):
 
     target = data_folder / f"{project.name}.txt"
 
+    saved_time = info_dict.copy()
+
+    if (
+        saved_time["hour"] == 00
+        and saved_time["minute"] == 00
+        and saved_time["second"] == 00
+    ):
+        pass
+    elif saved_time["second"] == 00:
+        saved_time["second"] = 59
+        if saved_time["minute"] == 00:
+            saved_time["minute"] = 59
+            saved_time["hour"] -= 1
+        else:
+            saved_time["minute"] -= 1
+    else:
+        saved_time["second"] -= 1
+
     if project.name is None:
         text_box.delete("1.0", "end")
         text_box.insert(
             "end",
             "{:02d}h:{:02d}m:{:02d}s".format(
-                info_dict["hour"],
-                info_dict["minute"],
-                info_dict["second"] - 1,
+                saved_time["hour"],
+                saved_time["minute"],
+                saved_time["second"],
             ),
             "center",
         )
         return False
-
-    saved_time = info_dict.copy()
-
-    if saved_time["second"] == 00:
-        saved_time["second"] = 59
-        saved_time["minute"] -= 1
-    else:
-        saved_time["second"] -= 1
 
     if not target.exists():
         file_to_open = data_folder / f"{project.name}.txt"
@@ -73,7 +83,9 @@ def write_to_file(info_dict):
             text_box.insert(
                 "end",
                 "{:02d}h:{:02d}m:{:02d}s".format(
-                    hour_count, minute_count, second_count
+                    saved_time["hour"],
+                    saved_time["minute"],
+                    saved_time["second"],
                 ),
                 "center",
             )
@@ -245,9 +257,9 @@ def pause_counting(hour_count, minute_count, seconds, text_box):
 
 # =============== DEFAULTS =============== #
 
-second_count = 0
-minute_count = 0
-hour_count = 0
+second_count = 00
+minute_count = 00
+hour_count = 00
 pause = False
 load = False
 keep_feeding = None
