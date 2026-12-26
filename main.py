@@ -4,6 +4,40 @@ from tkinter import simpledialog, filedialog, messagebox
 import project as p
 import os
 
+# =============== CONSTANTS =============== #
+
+DATA_FOLDER = Path(
+    "/Users/alexhollingsworth/SOFTWARE_DEVELOPMENT/PROJECTS/freelance-timer/freelance-timer-files"
+)
+TMP_FILE = DATA_FOLDER / f"tmp.txt"
+
+
+def start_button_config():
+    start_button.config(state=tk.DISABLED)
+    stop_button.config(state=tk.NORMAL)
+    resume_button.config(state=tk.DISABLED)
+    pause_button.config(state=tk.NORMAL)
+    load_button.config(state=tk.DISABLED)
+    save_button.config(state=tk.DISABLED)
+
+
+def stop_button_config():
+    start_button.config(state=tk.NORMAL)
+    stop_button.config(state=tk.DISABLED)
+    resume_button.config(state=tk.DISABLED)
+    pause_button.config(state=tk.DISABLED)
+    load_button.config(state=tk.NORMAL)
+    save_button.config(state=tk.DISABLED)
+
+
+def pause_button_config():
+    start_button.config(state=tk.DISABLED)
+    stop_button.config(state=tk.NORMAL)
+    resume_button.config(state=tk.NORMAL)
+    load_button.config(state=tk.DISABLED)
+    save_button.config(state=tk.NORMAL)
+    pause_button.config(state=tk.DISABLED)
+
 
 def start_time_reset():
     global start_time
@@ -18,11 +52,7 @@ def write_to_file(info_dict):
         time="00h:00m:00s",
     )
 
-    data_folder = Path(
-        "/Users/alexhollingsworth/SOFTWARE_DEVELOPMENT/PROJECTS/freelance-timer/freelance-timer-files"
-    )
-
-    target = data_folder / f"{project.name}.txt"
+    target = DATA_FOLDER / f"{project.name}.txt"
 
     saved_time = info_dict.copy()
 
@@ -56,8 +86,7 @@ def write_to_file(info_dict):
         return False
 
     if not target.exists():
-        file_to_open = data_folder / f"{project.name}.txt"
-        with open(file_to_open, "w+") as f:
+        with open(target, "w+") as f:
             f.write(
                 "{:02d}h:{:02d}m:{:02d}s".format(
                     saved_time["hour"],
@@ -70,8 +99,7 @@ def write_to_file(info_dict):
             title="Title", message="This project already exists - overwrite?"
         )
         if answer == True:
-            file_to_open = data_folder / f"{project.name}.txt"
-            with open(file_to_open, "w+") as f:
+            with open(target, "w+") as f:
                 f.write(
                     "{:02d}h:{:02d}m:{:02d}s".format(
                         saved_time["hour"],
@@ -94,12 +122,6 @@ def write_to_file(info_dict):
 
 def load_from_file():
     global load
-
-    data_folder = Path(
-        "/Users/alexhollingsworth/SOFTWARE_DEVELOPMENT/PROJECTS/freelance-timer/freelance-timer-files"
-    )
-
-    tmp_file = data_folder / f"tmp.txt"
 
     path = filedialog.askopenfilename()
 
@@ -128,11 +150,12 @@ def load_from_file():
                 "center",
             )
 
-            if path == tmp_file:
-                os.remove(tmp_file)
+            if path == TMP_FILE:
+                os.remove(TMP_FILE)
 
         resume_button.config(state=tk.NORMAL)
         start_button.config(state=tk.DISABLED)
+
     else:
         hour_count = 0
         minute_count = 0
@@ -157,21 +180,7 @@ def start_counting(hour_count, minute_count, seconds, text_box, start_time):
     global pause
     global load
 
-    start_button.config(state=tk.DISABLED)
-    stop_button.config(state=tk.NORMAL)
-    resume_button.config(state=tk.DISABLED)
-    pause_button.config(state=tk.NORMAL)
-    load_button.config(state=tk.DISABLED)
-    save_button.config(state=tk.DISABLED)
-
-    data_folder = Path(
-        "/Users/alexhollingsworth/SOFTWARE_DEVELOPMENT/PROJECTS/freelance-timer/freelance-timer-files"
-    )
-
-    tmp_file = data_folder / f"tmp.txt"
-
-    if tmp_file.exists():
-        os.remove(tmp_file)
+    start_button_config()
 
     if pause:
         hour_count = start_time["hour"]
@@ -184,6 +193,15 @@ def start_counting(hour_count, minute_count, seconds, text_box, start_time):
         load = False
 
     text_box.delete("1.0", "end")
+
+    with open(TMP_FILE, "w+") as f:
+        f.write(
+            "{:02d}h:{:02d}m:{:02d}s".format(
+                start_time["hour"],
+                start_time["minute"],
+                start_time["second"],
+            )
+        )
 
     if seconds <= 59:
         text_box.insert(
@@ -205,15 +223,6 @@ def start_counting(hour_count, minute_count, seconds, text_box, start_time):
     start_time["minute"] = minute_count
     start_time["second"] = seconds
 
-    with open(tmp_file, "w+") as f:
-        f.write(
-            "{:02d}h:{:02d}m:{:02d}s".format(
-                start_time["hour"],
-                start_time["minute"],
-                start_time["second"],
-            )
-        )
-
     keep_feeding = window.after(
         1000,
         start_counting,
@@ -230,12 +239,7 @@ def stop_counting(hour_count, minute_count, seconds, text_box):
     global load
     global pause
 
-    start_button.config(state=tk.NORMAL)
-    stop_button.config(state=tk.DISABLED)
-    resume_button.config(state=tk.DISABLED)
-    pause_button.config(state=tk.DISABLED)
-    load_button.config(state=tk.NORMAL)
-    save_button.config(state=tk.DISABLED)
+    stop_button_config()
 
     start_time_reset()
     load = False
@@ -260,12 +264,7 @@ def pause_counting(hour_count, minute_count, seconds, text_box):
     global keep_feeding
     global start_time
 
-    start_button.config(state=tk.DISABLED)
-    stop_button.config(state=tk.NORMAL)
-    resume_button.config(state=tk.NORMAL)
-    load_button.config(state=tk.DISABLED)
-    save_button.config(state=tk.NORMAL)
-    pause_button.config(state=tk.DISABLED)
+    pause_button_config()
 
     pause = True
     paused_time = {
