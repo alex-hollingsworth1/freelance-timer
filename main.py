@@ -36,14 +36,22 @@ def write_to_file(info_dict):
         )
         return False
 
+    saved_time = info_dict.copy()
+
+    if saved_time["second"] == 00:
+        saved_time["second"] = 59
+        saved_time["minute"] -= 1
+    else:
+        saved_time["second"] -= 1
+
     if not target.exists():
         file_to_open = data_folder / f"{project.name}.txt"
         with open(file_to_open, "w+") as f:
             f.write(
                 "{:02d}h:{:02d}m:{:02d}s".format(
-                    info_dict["hour"],
-                    info_dict["minute"],
-                    info_dict["second"] - 1,
+                    saved_time["hour"],
+                    saved_time["minute"],
+                    saved_time["second"],
                 )
             )
     elif target.exists():
@@ -55,9 +63,9 @@ def write_to_file(info_dict):
             with open(file_to_open, "w+") as f:
                 f.write(
                     "{:02d}h:{:02d}m:{:02d}s".format(
-                        info_dict["hour"],
-                        info_dict["minute"],
-                        info_dict["second"] - 1,
+                        saved_time["hour"],
+                        saved_time["minute"],
+                        saved_time["second"],
                     )
                 )
         if answer == False:
@@ -214,7 +222,7 @@ def pause_counting(hour_count, minute_count, seconds, text_box):
     start_button.config(state=tk.DISABLED)
     stop_button.config(state=tk.NORMAL)
     resume_button.config(state=tk.NORMAL)
-    load_button.config(state=tk.NORMAL)
+    load_button.config(state=tk.DISABLED)
     save_button.config(state=tk.NORMAL)
     pause_button.config(state=tk.DISABLED)
 
